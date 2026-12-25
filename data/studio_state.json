@@ -1,0 +1,93 @@
+{
+  "studio_name": "Game Studio HQ",
+  "last_updated": "2026-12-25T15:10:00+05:30",
+  "agents": [
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "role": "Deep Idea Research & Solution Design",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Waiting for an approved game idea to research mechanics and feasibility."
+    },
+    {
+      "id": "market-researcher",
+      "name": "Market Researcher",
+      "role": "24/7 R&D & Trend Discovery",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Scheduled every 12h to pitch AdSense-friendly web game concepts."
+    },
+    {
+      "id": "tech-lead",
+      "name": "Tech Lead (TL)",
+      "role": "Architecture, Stack & Code Review",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Converts solutions into technical specs and reviews all builds."
+    },
+    {
+      "id": "business-expert",
+      "name": "Business Expert",
+      "role": "Monetization & Google AdSense",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Plans AdSense slots, ads.txt, Privacy Policy, and revenue KPIs."
+    },
+    {
+      "id": "marketing-expert",
+      "name": "Marketing Expert",
+      "role": "Positioning, SEO & Launch Copy",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Crafts titles, landing copy, meta tags, and launch campaigns."
+    },
+    {
+      "id": "developer",
+      "name": "Developer",
+      "role": "Game & UI Implementation",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Builds playable HTML5/JS games and monetization hooks per TL spec."
+    },
+    {
+      "id": "qa",
+      "name": "QA Engineer",
+      "role": "Testing, Edge Cases & Playtesting",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Runs automated tests, responsiveness checks, and ad-overlap audits."
+    },
+    {
+      "id": "tech-guru",
+      "name": "Tech Guru",
+      "role": "Final Gate, Resources & Publishing",
+      "status": "idle",
+      "last_run": "Ready",
+      "summary": "Cross-checks all gates and prepares staging/live deployment."
+    }
+  ],
+  "ideas": [
+    {
+      "id": "idea-sample-001",
+      "title": "Neon Orbit Dodger (Sample)",
+      "genre": "Arcade / Hyper-Casual Web",
+      "pitch": "One-tap orbital survival game with daily seeded challenges, combo multipliers, and non-intrusive between-round AdSense slots.",
+      "monetization": "Google AdSense (banner below canvas + interstitial on game-over)",
+      "score": 8.7,
+      "status": "NEW",
+      "staging_url": "",
+      "qa_passed": false,
+      "adsense_ready": false,
+      "created_at": "2026-12-25T15:10:00+05:30"
+    }
+  ],
+  "daily_logs": [
+    {
+      "timestamp": "2026-12-25T15:10:00+05:30",
+      "agent": "System",
+      "mode": "init",
+      "message": "Game Studio HQ initialized. Approve the sample idea or submit your own to start the 8-agent pipeline."
+    }
+  ]
+}

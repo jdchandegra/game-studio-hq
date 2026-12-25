@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Studio HQ — 24/7 Agent Control Center</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .title-group h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #1e293b; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.success { background: #166534; border-color: var(--green); color: #dcfce7; }
+    button.danger { background: #7f1d1d; border-color: var(--red); color: #fee2e2; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge.idle { background: #1e293b; color: var(--muted); }
+    .badge.running, .badge.IN_PROGRESS { background: #1e3a8a; color: #93c5fd; }
+    .badge.NEW { background: #312e81; color: #c7d2fe; }
+    .badge.APPROVED { background: #14532d; color: #86efac; }
+    .badge.STAGED { background: #78350f; color: #fde68a; }
+    .badge.LIVE { background: #064e3b; color: #6ee7b7; }
+    .badge.REJECTED { background: #450a0a; color: #fca5a5; }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 26px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .agent-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .agent-name { font-weight: 600; font-size: 1rem; }
+    .agent-role { color: var(--cyan); font-size: 0.8rem; margin-bottom: 8px; }
+    .agent-summary { color: var(--muted); font-size: 0.85rem; }
+    .agent-meta { color: #64748b; font-size: 0.75rem; margin-top: 10px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      margin-top: 12px;
+    }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab { padding: 6px 12px; font-size: 0.8rem; border-radius: 999px; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .idea-list { display: flex; flex-direction: column; gap: 12px; }
+    .idea-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .idea-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .idea-title { font-weight: 600; font-size: 1rem; }
+    .idea-meta { font-size: 0.8rem; color: var(--cyan); margin-bottom: 6px; }
+    .idea-pitch { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 10px; }
+    .idea-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .log-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .log-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .log-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 60;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Game Studio HQ</h1>
+        <p id="lastUpdated">Loading studio state...</p>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="openModal('ideaModal')">+ Submit Game Idea</button>
+        <button onclick="triggerCloudRun('rd')">Run Market R&amp;D</button>
+        <button onclick="triggerCloudRun('factory')">Run Factory</button>
+        <button onclick="openModal('settingsModal')">Cloud / GitHub Settings</button>
+        <button onclick="loadState()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="section-title">
+      <span>8-Agent Studio Team</span>
+      <span id="modeIndicator" style="font-size: 0.8rem; color: var(--muted);"></span>
+    </div>
+    <div id="agentsGrid" class="agents-grid"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-title"><span>Idea Backlog &amp; Pipeline</span></div>
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" onclick="setFilter('ALL', this)">All</button>
+          <button class="tab" onclick="setFilter('NEW', this)">New</button>
+          <button class="tab" onclick="setFilter('APPROVED', this)">Approved</button>
+          <button class="tab" onclick="setFilter('IN_PROGRESS', this)">In Progress</button>
+          <button class="tab" onclick="setFilter('STAGED', this)">Staged</button>
+          <button class="tab" onclick="setFilter('LIVE', this)">Live</button>
+        </div>
+        <div id="ideaList" class="idea-list"></div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>Daily Activity &amp; Telegram Logs</span></div>
+        <div class="card">
+          <div id="logList" class="log-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Idea Modal -->
+  <div id="ideaModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Submit New Game Idea</h2>
+      <div class="field">
+        <label>Game Title</label>
+        <input id="newTitle" placeholder="e.g. Pixel Drift Arena" />
+      </div>
+      <div class="field">
+        <label>Genre &amp; Platform</label>
+        <input id="newGenre" value="Arcade / HTML5 Web Game" />
+      </div>
+      <div class="field">
+        <label>Core Gameplay Pitch</label>
+        <textarea id="newPitch" rows="3" placeholder="Describe the core loop, controls, and what makes it addictive..."></textarea>
+      </div>
+      <div class="field">
+        <label>Monetization Plan</label>
+        <input id="newMonetization" value="Google AdSense (non-intrusive banner + between-round)" />
+      </div>
+      <div class="actions" style="justify-content: flex-end; margin-top: 14px;">
+        <button onclick="closeModal('ideaModal')">Cancel</button>
+        <button class="primary" onclick="submitIdea()">Add &amp; Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Cloud Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Cloud Control (GitHub API)</h2>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
+        Optional when hosted on GitHub Pages: enter your repo and a fine-grained PAT (stored only in your browser) to approve ideas and trigger 24/7 workflows from this UI.
+      </p>
+      <div class="field">
+        <label>GitHub Repo (owner/repo)</label>
+        <input id="ghRepo" placeholder="username/game-studio-hq" />
+      </div>
+      <div class="field">
+        <label>GitHub Personal Access Token</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." />
+      </div>
+      <div class="actions" style="justify-content: flex-end; margin-top: 14px;">
+        <button onclick="closeModal('settingsModal')">Close</button>
+        <button class="primary" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let state = null;
+    let currentFilter = 'ALL';
+    const isLocalServer = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('#filterTabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderIdeas();
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch('../data/studio_state.json?t=' + Date.now());
+        state = await res.json();
+        document.getElementById('lastUpdated').textContent = 'Last updated: ' + (state.last_updated || 'N/A');
+        document.getElementById('modeIndicator').textContent = isLocalServer ? 'Mode: Local Server' : 'Mode: Static / GitHub Pages';
+        renderAgents();
+        renderIdeas();
+        renderLogs();
+      } catch (err) {
+        showToast('Failed to load studio_state.json: ' + err.message);
+      }
+    }
+
+    function renderAgents() {
+      const grid = document.getElementById('agentsGrid');
+      grid.innerHTML = (state.agents || []).map(a => `
+        <div class="card">
+          <div class="agent-card-top">
+            <div class="agent-name">${escapeHtml(a.name)}</div>
+            <span class="badge ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
+          </div>
+          <div class="agent-role">${escapeHtml(a.role)}</div>
+          <div class="agent-summary">${escapeHtml(a.summary)}</div>
+          <div class="agent-meta">Last run: ${escapeHtml(a.last_run || 'Never')}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderIdeas() {
+      const list = document.getElementById('ideaList');
+      const items = (state.ideas || []).filter(i => currentFilter === 'ALL' || i.status === currentFilter);
+      if (!items.length) {
+        list.innerHTML = '<div class="card" style="color: var(--muted);">No ideas in this column yet.</div>';
+        return;
+      }
+      list.innerHTML = items.map(i => `
+        <div class="idea-card">
+          <div class="idea-header">
+            <div class="idea-title">${escapeHtml(i.title)}</div>
+            <span class="badge ${escapeHtml(i.status)}">${escapeHtml(i.status)}</span>
+          </div>
+          <div class="idea-meta">${escapeHtml(i.genre)} • Score: ${i.score ?? '-'} • QA: ${i.qa_passed ? 'PASS' : 'Pending'} • AdSense: ${i.adsense_ready ? 'Ready' : 'Pending'}</div>
+          <div class="idea-pitch">${escapeHtml(i.pitch)}</div>
+          <div class="idea-actions">
+            ${i.status === 'NEW' ? `<button class="success" onclick="updateIdeaStatus('${i.id}', 'APPROVED')">Approve for Build</button>` : ''}
+            ${i.status === 'NEW' ? `<button class="danger" onclick="updateIdeaStatus('${i.id}', 'REJECTED')">Reject</button>` : ''}
+            ${i.staging_url ? `<a class="btn primary" href="${escapeHtml(i.staging_url)}" target="_blank">Play Staging Build</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('logList');
+      const logs = [...(state.daily_logs || [])].reverse();
+      list.innerHTML = logs.map(l => `
+        <div class="log-item">
+          <div class="log-top">
+            <strong>${escapeHtml(l.agent)} (${escapeHtml(l.mode)})</strong>
+            <span>${escapeHtml(l.timestamp)}</span>
+          </div>
+          <div>${escapeHtml(l.message)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function persistState(updated, commitMsg) {
+      if (isLocalServer) {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updated)
+        });
+        if (!res.ok) throw new Error('Local server save failed');
+        state = updated;
+        renderAgents(); renderIdeas(); renderLogs();
+        showToast('Saved locally!');
+        return;
+      }
+
+      const repo = localStorage.getItem('gh_repo');
+      const token = localStorage.getItem('gh_token');
+      if (!repo || !token) {
+        openModal('settingsModal');
+        throw new Error('Configure GitHub Repo & Token first');
+      }
+
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/data/studio_state.json`;
+      const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+      const fileData = await getRes.json();
+      const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(updated, null, 2))));
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: commitMsg,
+          content: contentB64,
+          sha: fileData.sha
+        })
+      });
+      if (!putRes.ok) throw new Error('GitHub commit failed');
+      state = updated;
+      renderAgents(); renderIdeas(); renderLogs();
+      showToast('Committed to GitHub!');
+    }
+
+    async function updateIdeaStatus(id, newStatus) {
+      const updated = structuredClone(state);
+      const target = updated.ideas.find(x => x.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      updated.last_updated = new Date().toISOString();
+      updated.daily_logs.push({
+        timestamp: updated.last_updated,
+        agent: 'User (UI)',
+        mode: 'approval',
+        message: `Marked "${target.title}" as ${newStatus}.`
+      });
+      try {
+        await persistState(updated, `chore: mark ${id} as ${newStatus}`);
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function submitIdea() {
+      const title = document.getElementById('newTitle').value.trim();
+      const genre = document.getElementById('newGenre').value.trim();
+      const pitch = document.getElementById('newPitch').value.trim();
+      const monetization = document.getElementById('newMonetization').value.trim();
+      if (!title || !pitch) { showToast('Please enter a title and pitch.'); return; }
+
+      const updated = structuredClone(state);
+      const id = 'idea-' + Date.now();
+      updated.ideas.unshift({
+        id, title, genre, pitch, monetization,
+        score: 9.0, status: 'APPROVED', staging_url: '',
+        qa_passed: false, adsense_ready: false,
+        created_at: new Date().toISOString()
+      });
+      updated.last_updated = new Date().toISOString();
+      updated.daily_logs.push({
+        timestamp: updated.last_updated,
+        agent: 'User (UI)',
+        mode: 'new-idea',
+        message: `Submitted and approved "${title}".`
+      });
+      closeModal('ideaModal');
+      try {
+        await persistState(updated, `feat: add approved idea ${title}`);
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function triggerCloudRun(mode) {
+      const repo = localStorage.getItem('gh_repo');
+      const token = localStorage.getItem('gh_token');
+      if (!repo || !token) {
+        showToast(isLocalServer ? 'Run locally via: python runner/studio_runner.py --mode ' + mode : 'Set GitHub Repo & Token in Settings to trigger cloud runs.');
+        return;
+      }
+      const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/studio_24_7.yml/dispatches`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'main', inputs: { mode } })
+      });
+      showToast(res.ok ? `Triggered cloud "${mode}" workflow!` : 'Failed to trigger workflow (check repo/token).');
+    }
+
+    function saveSettings() {
+      localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
+      localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+      closeModal('settingsModal');
+      showToast('Cloud settings saved in browser.');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    document.getElementById('ghRepo').value = localStorage.getItem('gh_repo') || '';
+    document.getElementById('ghToken').value = localStorage.getItem('gh_token') || '';
+    loadState();
+  </script>
+</body>
+</html>

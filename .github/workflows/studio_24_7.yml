@@ -1,0 +1,64 @@
+name: Game Studio HQ 24/7
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'   # Market Researcher R&D every 12h
+    - cron: '30 */2 * * *'   # Factory checks for APPROVED ideas every 2h
+    - cron: '0 9 * * *'      # Daily Ops digest at 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Which studio loop to run'
+        required: true
+        default: 'rd'
+        type: choice
+        options:
+          - rd
+          - factory
+          - daily-ops
+
+permissions:
+  contents: write
+
+jobs:
+  run-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Determine mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 */12 * * *" ]; then
+            echo "mode=rd" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "30 */2 * * *" ]; then
+            echo "mode=factory" >> $GITHUB_OUTPUT
+          else
+            echo "mode=daily-ops" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run 8-Agent Studio Runner
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python runner/studio_runner.py --mode "${{ steps.mode.outputs.mode }}"
+
+      - name: Commit updated studio state & builds
+        run: |
+          git config user.name "Game Studio HQ Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/studio_state.json projects/
+          git diff --cached --quiet || git commit -m "chore(studio): ${{ steps.mode.outputs.mode }} run"
+          git push
